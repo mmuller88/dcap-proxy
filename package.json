@@ -1,0 +1,27 @@
+{
+  "name": "dcap-mcp-proxy",
+  "version": "1.0.0",
+  "description": "DCAP-enabled MCP proxy using AWS CDK",
+  "main": "bin/dcap-proxy.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk",
+    "deploy": "cdk deploy",
+    "diff": "cdk diff",
+    "synth": "cdk synth"
+  },
+  "keywords": ["mcp", "dcap", "proxy", "aws", "cdk"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "aws-cdk": "^2.120.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.120.0",
+    "constructs": "^10.3.0"
+  }
+}
+

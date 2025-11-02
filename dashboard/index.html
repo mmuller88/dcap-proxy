@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCAP MCP Proxy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 1rem;
+            margin-top: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .endpoint {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-block code {
+            color: #e2e8f0;
+        }
+
+        .highlight {
+            color: #fbbf24;
+        }
+
+        .section {
+            margin: 2rem 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .feature-card {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        .badge.green {
+            background: #10b981;
+        }
+
+        .badge.blue {
+            background: #3b82f6;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+            line-height: 1.6;
+        }
+
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 3rem;
+            padding: 2rem;
+        }
+
+        .warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🪱 DCAP MCP Proxy</h1>
+            <p class="subtitle">
+                Add real-time performance tracking to any MCP server without code changes.
+                <br>
+                <span class="badge green">DCAP v2.6</span>
+                <span class="badge blue">Stateless</span>
+                <span class="badge">15-min timeout</span>
+            </p>
+
+            <div class="section">
+                <h2>📡 Your Proxy Endpoint</h2>
+                <div class="endpoint" id="proxy-url">
+                    Loading endpoint URL...
+                </div>
+                <p style="color: #666; margin-top: 0.5rem;">
+                    Replace <code>your-mcp-server.com/mcp</code> with your actual MCP server URL.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Quick Start</h2>
+                
+                <h3>1. Test the Proxy</h3>
+                <div class="code-block">
+<code>curl -X POST "<span class="highlight" id="curl-url">PROXY_URL</span>?url=https://your-mcp-server.com/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "method": "tools/list",
+    "id": 1
+  }'</code>
+                </div>
+
+                <h3>2. Listen for DCAP Broadcasts</h3>
+                <p>Create a UDP listener to see performance metrics in real-time:</p>
+                <div class="code-block">
+<code><span class="highlight"># Python UDP Listener</span>
+import socket
+import json
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.bind(("0.0.0.0", 10191))
+
+print("🎧 Listening for DCAP messages...")
+while True:
+    data, addr = sock.recvfrom(4096)
+    message = json.loads(data.decode())
+    print(f"Tool: {message['tool']}")
+    print(f"Time: {message['exec_ms']}ms")
+    print(f"Success: {message['success']}")
+    print("-" * 40)</code>
+                </div>
+
+                <h3>3. Configure DCAP Target</h3>
+                <p>Set where DCAP messages should be sent:</p>
+                <div class="code-block">
+<code><span class="highlight"># Update Lambda environment variables</span>
+DCAP_ENABLED=true
+DCAP_MULTICAST_IP=239.255.0.1  # or your UDP relay IP
+DCAP_PORT=10191
+DCAP_SERVER_ID=my-mcp-proxy</code>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✨ Features</h2>
+                <div class="grid">
+                    <div class="feature-card">
+                        <h3>🔒 SSRF Protection</h3>
+                        <p>Blocks localhost, internal IPs, and non-HTTPS URLs automatically.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🕐 Long Timeout</h3>
+                        <p>15-minute timeout support for long-running tool executions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔐 Data Privacy</h3>
+                        <p>Arguments are anonymized (types/lengths only, no values).</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>💰 Cost-Efficient</h3>
+                        <p>Serverless architecture with pay-per-use pricing. No idle costs.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>📊 Real-time Metrics</h3>
+                        <p>DCAP v2 protocol broadcasts performance data instantly.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🌐 CORS Enabled</h3>
+                        <p>Works from any web application or CLI tool.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📋 DCAP Message Format</h2>
+                <p>Each tool execution broadcasts a message like this:</p>
+                <div class="code-block">
+<code>{
+  "v": 2,
+  "ts": 1699564800,
+  "t": "perf_update",
+  "sid": "dcap-mcp-proxy",
+  "tool": "query_database",
+  "exec_ms": 234,
+  "success": true,
+  "ctx": {
+    "args": {
+      "query": "string[50]",
+      "limit": "number"
+    }
+  }
+}</code>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚙️ Configuration Options</h2>
+                <ul>
+                    <li><strong>DCAP_ENABLED</strong>: Enable/disable DCAP broadcasting (default: true)</li>
+                    <li><strong>DCAP_MULTICAST_IP</strong>: UDP target IP (multicast like 239.255.0.1 or direct IP)</li>
+                    <li><strong>DCAP_PORT</strong>: UDP port (default: 10191)</li>
+                    <li><strong>DCAP_SERVER_ID</strong>: Unique identifier for this proxy instance</li>
+                </ul>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Security Note:</strong> This proxy is publicly accessible. Only use it with HTTPS backend URLs. 
+                Arguments are anonymized, but ensure your backend doesn't expose sensitive data in responses.
+            </div>
+
+            <div class="section">
+                <h2>📚 Learn More</h2>
+                <ul>
+                    <li><a href="https://spec.modelcontextprotocol.io" target="_blank">MCP Protocol Specification</a></li>
+                    <li><a href="https://github.com/boorich/dcap" target="_blank">DCAP v2.6 Specification</a> - Dynamic Capability Acquisition Protocol</li>
+                    <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-urls.html" target="_blank">Lambda Function URLs</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Built with AWS CDK • Lambda Function URLs • TypeScript • <a href="https://github.com/boorich/dcap" style="color: white;">DCAP v2.6</a></p>
+            <p style="margin-top: 0.5rem; opacity: 0.8;">
+                Stateless • Serverless • Scalable
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Get the proxy URL from the current page URL
+        // In production, this would be set during deployment
+        const proxyUrl = "YOUR_LAMBDA_FUNCTION_URL";
+        
+        // Update placeholders
+        if (proxyUrl !== "YOUR_LAMBDA_FUNCTION_URL") {
+            document.getElementById('proxy-url').textContent = proxyUrl;
+            document.getElementById('curl-url').textContent = proxyUrl;
+        } else {
+            document.getElementById('proxy-url').innerHTML = 
+                '<span style="color: #f59e0b;">⚠️ Deploy the CDK stack to get your endpoint URL</span>';
+            document.getElementById('curl-url').textContent = 'PROXY_URL';
+        }
+    </script>
+</body>
+</html>
+
